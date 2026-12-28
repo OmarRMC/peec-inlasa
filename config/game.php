@@ -136,4 +136,16 @@ return [
         'type' => 'artisan',
         'description' => 'Pobla los recursos de laboratorio iniciales (Convocatoria y Resolución).',
     ],
+
+    'ensayos_inscripcion_simular' => [
+        'cmd' => ['php', 'artisan', 'app:completar-ensayos-inscripcion', '2026'],
+        'type' => 'artisan',
+        'description' => 'SIMULA: lista las inscripciones 2026 sin ensayo de aptitud. No guarda nada.',
+    ],
+
+    'ensayos_inscripcion_aplicar' => [
+        'cmd' => ['php', 'artisan', 'app:completar-ensayos-inscripcion', '2026', '--aplicar'],
+        'type' => 'artisan',
+        'description' => 'GUARDA los ensayos de aptitud en inscripciones 2026. Simular antes y respaldar la base.',
+    ],
 ];
