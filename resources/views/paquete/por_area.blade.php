@@ -45,7 +45,15 @@
                 <tbody>
                     @forelse ($paquetes as $paquete)
                         <tr>
-                            <td>{{ $paquete->descripcion }}</td>
+                            <td>
+                                {{ $paquete->descripcion }}
+                                @if (!$paquete->ensayos_activos_count)
+                                    <a href="{{ route('paquete.ensayos', $paquete->id) }}" class="ml-1 inline-flex items-center gap-1 text-xs text-yellow-600 hover:underline whitespace-nowrap"
+                                        data-tippy-content="Oculto en inscripciones. Clic para agregar un ensayo">
+                                        <i class="fas fa-exclamation-triangle"></i> Sin ensayo
+                                    </a>
+                                @endif
+                            </td>
                             <td>{{ $paquete->costo_paquete }} Bs</td>
                             <td>{{ $paquete->max_participantes }}</td>
                             <td>{{ $paquete->tiposLaboratorios->pluck('descripcion')->implode(', ') ?: '-' }}</td>

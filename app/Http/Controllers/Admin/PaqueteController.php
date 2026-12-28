@@ -43,6 +43,7 @@ class PaqueteController extends Controller
         $search = $request->input('search', '');
 
         $paquetes = Paquete::with(['area.programa', 'tiposLaboratorios'])
+            ->withCount(['ensayosAptitud as ensayos_activos_count' => fn($q) => $q->active()])
             ->when($search, fn($q) => $q->where('descripcion', 'like', "%{$search}%"))
             ->orderBy(
                 Area::select('id_programa')
@@ -147,7 +148,9 @@ class PaqueteController extends Controller
     public function porArea(Area $area)
     {
         $area->load('programa');
-        $paquetes = $area->paquetes()->with('tiposLaboratorios')->orderBy('descripcion')->paginate(20)->withQueryString();
+        $paquetes = $area->paquetes()->with('tiposLaboratorios')
+            ->withCount(['ensayosAptitud as ensayos_activos_count' => fn($q) => $q->active()])
+            ->orderBy('descripcion')->paginate(20)->withQueryString();
         return view('paquete.por_area', compact('area', 'paquetes'));
     }
 
@@ -207,6 +210,7 @@ class PaqueteController extends Controller
 
         $paquetesDB = Paquete::with(['area', 'detalleInscripciones.inscripcion'])->active()
             ->whereNotIn('id', $idsPaquetes)
+            ->whereHas('ensayosAptitud', fn($query) => $query->active())
             ->whereHas('area', function ($query) use ($request) {
                 $query->where('id_programa', $request->programa_id);
             })
