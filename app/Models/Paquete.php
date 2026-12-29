@@ -20,6 +20,14 @@ class Paquete extends Model
         'max_participantes'
     ];
 
+    /** Paquetes que un laboratorio puede inscribir: él, su área y su programa activos, con ensayo activo. */
+    public function scopeInscribible($query)
+    {
+        return $query->active()
+            ->whereHas('ensayosAptitud', fn($q) => $q->active())
+            ->whereHas('area', fn($q) => $q->active()->whereHas('programa', fn($p) => $p->active()));
+    }
+
     // Relación N:1 con Area
     public function area()
     {

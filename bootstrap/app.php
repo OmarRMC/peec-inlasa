@@ -14,10 +14,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Lee ?catalogo_anterior=1 en cualquier página, para que el menú lo refleje.
+        $middleware->web(append: \App\Http\Middleware\CatalogoAnterior::class);
         $middleware->alias([
             'usuario.activo' => \App\Http\Middleware\VerificarUsuarioActivo::class,
             'canany' => \App\Http\Middleware\CanAnyPermission::class,
-            'forzar.cambiar.pass'=>\App\Http\Middleware\forzarCambiarPass::class
+            'forzar.cambiar.pass'=>\App\Http\Middleware\forzarCambiarPass::class,
+            'catalogo.anterior' => \App\Http\Middleware\CatalogoAnterior::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -17,13 +17,26 @@ class InscripcionesExport implements FromCollection, WithHeadings, WithStyles, W
 {
     protected $filters;
     protected $paquetes;
+    /** @var array<int, string> Título de columna por id de paquete. */
+    protected array $titulos = [];
     protected $resumen;
 
     protected $headersLaboratorio;
     public function __construct(array $filters = [])
     {
         $this->filters = $filters;
-        $this->paquetes = Paquete::active()->orderBy('descripcion')->get();
+        // Activos, más los desactivados que tengan inscripciones en la gestión exportada.
+        $gestion = $filters['gestion'] ?? now()->year;
+        $this->paquetes = Paquete::where(fn($q) => $q->where('status', true)
+            ->orWhereHas('detalleInscripciones.inscripcion', fn($i) => $i->where('gestion', $gestion)))
+            ->orderBy('descripcion')
+            ->get();
+        $repetidos = $this->paquetes->countBy(fn($p) => mb_strtolower($p->descripcion));
+        foreach ($this->paquetes as $p) {
+            $this->titulos[$p->id] = $repetidos[mb_strtolower($p->descripcion)] > 1
+                ? "{$p->descripcion} ({$p->id})"
+                : $p->descripcion;
+        }
         $this->resumen = [
             'Cantidad de inscripciones',
             'Saldo',
@@ -126,7 +139,7 @@ class InscripcionesExport implements FromCollection, WithHeadings, WithStyles, W
                 $existe = collect($item['paquetes'])->contains(function ($p) use ($idPaquete) {
                     return $p['id_paquete'] == $idPaquete;
                 });
-                $row[$paquete->descripcion] = $existe ? 1 : 0;
+                $row[$this->titulos[$idPaquete]] = $existe ? 1 : 0;
             }
             $row['Cantidad de inscripciones'] = $item['inscripciones_count'] ?? 0;
             $row['Saldo'] = $item['saldo_total'] ?? '';
@@ -141,7 +154,7 @@ class InscripcionesExport implements FromCollection, WithHeadings, WithStyles, W
     public function headings(): array
     {
 
-        $descripciones = $this->paquetes->pluck('descripcion')->toArray();
+        $descripciones = array_values($this->titulos);
 
         $headers = array_merge($this->headersLaboratorio, $descripciones, $this->resumen);
 

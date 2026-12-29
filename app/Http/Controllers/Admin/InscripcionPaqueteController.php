@@ -200,6 +200,13 @@ class InscripcionPaqueteController extends Controller
             'paquetes.*.costo' => 'required|integer|min:0',
             'obs_inscripcion' => 'nullable|string|max:255',
         ]);
+        $ids = collect($request->paquetes)->pluck('id')->unique();
+        if (Paquete::inscribible()->whereIn('id', $ids)->count() !== $ids->count()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Uno de los paquetes ya no está disponible para inscripción. Actualiza la página y vuelve a elegir.',
+            ], 422);
+        }
         try {
             DB::beginTransaction();
             $total = collect($request->paquetes)->sum('costo');

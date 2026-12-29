@@ -6,7 +6,7 @@ use App\Models\Configuracion;
 <nav class="flex-1 px-2 py-4 space-y-1 text-sm overflow-y-auto">
     @if (true || Gate::any([Permiso::ADMIN, Permiso::VER_ESCRITORIO, Permiso::LABORATORIO]))
     <a href="{{ route('dashboard') }}" class="w-full flex items-center gap-3 px-2 py-2 rounded hover:bg-indigo-50">
-        <i class="fas fa-home w-5 text-indigo-500"></i>
+        <x-menu.icono nombre="home" class="w-5 h-5 text-indigo-500" />
         <span>Escritorio</span>
     </a>
     @endif
@@ -15,19 +15,19 @@ use App\Models\Configuracion;
     <div>
         <button @click="openMenu !== 102 ? openMenu = 102 : openMenu = null"
             class="w-full flex items-center gap-3 px-2 py-2 rounded hover:bg-indigo-50 text-left">
-            <i class="fas fa-vials w-5 text-indigo-500"></i>
+            <x-menu.icono nombre="laboratorios" class="w-5 h-5 text-indigo-500" />
             <span>Laboratorio</span>
-            <i class="fas ml-auto" :class="openMenu === 2 ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+            <span class="ml-auto flex transition-transform duration-200" :class="openMenu === 2 && 'rotate-180'"><x-menu.icono nombre="chevron-down" class="w-4 h-4 text-gray-400" /></span>
         </button>
         <div x-show="openMenu === 102" x-collapse.duration.200ms class="ml-4 mt-1 space-y-1">
             <a href="{{ route('lab.profile') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded">
-                <i class="fas fa-id-card-alt w-4 mr-1 text-indigo-500"></i> Perfil de laboratorio
+                <x-menu.icono nombre="id-card-alt" class="w-4 h-4 mr-1 text-indigo-500" /> Perfil de laboratorio
             </a>
             @if (Configuracion::esPeriodoInscripcion())
             <a href="{{ route('lab.profile.edit') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded">
-                <i class="fas fa-user-edit w-4 mr-1 text-indigo-500"></i> Actualizar tu información
+                <x-menu.icono nombre="user-edit" class="w-4 h-4 mr-1 text-indigo-500" /> Actualizar tu información
             </a>
             @endif
         </div>
@@ -38,21 +38,21 @@ use App\Models\Configuracion;
     <div>
         <button @click="openMenu !== 103 ? openMenu = 103 : openMenu = null"
             class="w-full flex items-center gap-3 px-2 py-2 rounded hover:bg-indigo-50 text-left">
-            <i class="fas fa-vials w-5 text-indigo-500"></i>
+            <x-menu.icono nombre="clipboard-list" class="w-5 h-5 text-indigo-500" />
             <span>Gestion de inscripciones</span>
-            <i class="fas ml-auto" :class="openMenu === 2 ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+            <span class="ml-auto flex transition-transform duration-200" :class="openMenu === 2 && 'rotate-180'"><x-menu.icono nombre="chevron-down" class="w-4 h-4 text-gray-400" /></span>
         </button>
         <div x-show="openMenu === 103" x-collapse.duration.200ms class="ml-4 mt-1 space-y-1">
             <a href="{{ route('lab.ins.index') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded">
-                <i class="fas fa-file-alt w-4 mr-1 text-indigo-500"></i>
+                <x-menu.icono nombre="listado" class="w-4 h-4 mr-1 text-indigo-500" />
                 Listado de inscripciones
             </a>
             {{-- href="{{ route('formulario_contrato_lab.pdf') }}" --}}
             @if (Auth::user()->laboratorio->tieneIscripcionGestionActual())
             <a href="{{ route('formulario_contrato') }}" target="_blank"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded">
-                <i class="fas fa-file-alt w-4 mr-1 text-indigo-500"></i> Contrato
+                <x-menu.icono nombre="file-signature" class="w-4 h-4 mr-1 text-indigo-500" /> Contrato
             </a>
             @endif
         </div>
@@ -66,9 +66,9 @@ use App\Models\Configuracion;
     <div>
         <button @click="openMenu !== 20 ? openMenu = 20 : openMenu = null"
             class="w-full flex items-center gap-3 px-2 py-2 rounded hover:bg-indigo-50 text-left">
-            <i class="fas fa-vials w-5 text-indigo-500"></i>
+            <x-menu.icono nombre="vials" class="w-5 h-5 text-indigo-500" />
             <span>Gestión de Ensayos de Aptitud</span>
-            <i class="fas ml-auto" :class="openMenu === 20 ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+            <span class="ml-auto flex transition-transform duration-200" :class="openMenu === 20 && 'rotate-180'"><x-menu.icono nombre="chevron-down" class="w-4 h-4 text-gray-400" /></span>
         </button>
         <div x-show="openMenu === 20" x-collapse.duration.200ms class="ml-4 mt-1 space-y-1">
             @foreach ($ensayoAps as $ea)
@@ -88,7 +88,7 @@ use App\Models\Configuracion;
                     {{-- <i class="fas fa-vial"></i> EA: {{ $ea->descripcion }} --}}
                     <a href="{{ route('ea.lab.inscritos', $ea->id) }}"
                         class="block px-1 py-1 text-[10px] text-gray-600 hover:bg-indigo-100 rounded">
-                        <i class="fas fa-flask w-4 text-indigo-500"></i>
+                        <x-menu.icono nombre="flask" class="w-4 h-4 text-indigo-500" />
                         <p class="inline">
                             @if ($eaDesc == $paqueteDesc)
                             <span class="text-[12px]">
@@ -116,9 +116,9 @@ use App\Models\Configuracion;
         @if (Configuracion::estaHabilitadoCargarCertificado())
         <button @click="openMenu !== 21 ? openMenu = 21 : openMenu = null"
             class="w-full flex items-center gap-3 px-2 py-2 rounded hover:bg-indigo-50 text-left">
-            <i class="fas fa-clipboard-check w-5 text-indigo-500"></i>
+            <x-menu.icono nombre="clipboard-check" class="w-5 h-5 text-indigo-500" />
             <span>Registrar Evaluacion</span>
-            <i class="fas ml-auto" :class="openMenu === 20 ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+            <span class="ml-auto flex transition-transform duration-200" :class="openMenu === 20 && 'rotate-180'"><x-menu.icono nombre="chevron-down" class="w-4 h-4 text-gray-400" /></span>
         </button>
         <div x-show="openMenu === 21" x-collapse.duration.200ms class="ml-4 mt-1 space-y-1">
             @php
@@ -142,7 +142,7 @@ use App\Models\Configuracion;
                     {{-- <i class="fas fa-vial"></i> EA: {{ $ea->descripcion }} --}}
                     <a href="{{ route('ea.lab.certificados', $ea->id) }}"
                         class="block px-1 py-1 text-[10px] text-gray-600 hover:bg-indigo-100 rounded">
-                        <i class="fas fa-flask w-4 mr-1 text-indigo-500"></i>
+                        <x-menu.icono nombre="flask" class="w-4 h-4 mr-1 text-indigo-500" />
                         <p class="inline">
                             @if ($eaDesc == $paqueteDesc)
                             <span class="text-[12px]">
@@ -177,26 +177,26 @@ use App\Models\Configuracion;
     <div>
         <button @click="openMenu !== 2 ? openMenu = 2 : openMenu = null"
             class="w-full flex items-center gap-3 px-2 py-2 rounded hover:bg-indigo-50 text-left">
-            <i class="fas fa-certificate w-5 text-indigo-500"></i>
+            <x-menu.icono nombre="diploma" class="w-5 h-5 text-indigo-500" />
             <span>Certificados</span>
-            <i class="fas ml-auto" :class="openMenu === 2 ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+            <span class="ml-auto flex transition-transform duration-200" :class="openMenu === 2 && 'rotate-180'"><x-menu.icono nombre="chevron-down" class="w-4 h-4 text-gray-400" /></span>
         </button>
         <div x-show="openMenu === 2" x-collapse.duration.200ms class="ml-4 mt-1 space-y-1">
             <a href="{{ route('plantillas-certificados.index') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded flex items-center gap-2">
-                <i class="fas fa-award"></i> Plantillas de certificados
+                <x-menu.icono nombre="plantilla" class="w-4 h-4 text-indigo-400" /> Plantillas de certificados
             </a>
             <a href="{{ route('configuracion.cerfificado') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded flex items-center gap-2">
-                <i class="fas fa-sliders-h"></i> Configuración
+                <x-menu.icono nombre="ajustes-lab" class="w-4 h-4 text-indigo-400" /> Configuración
             </a>
             <a href="{{ route('list.cert.participacion.desemp') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded flex items-center gap-2">
-                <i class="fas fa-bullhorn"></i> Publicar Certificados
+                <x-menu.icono nombre="publicar" class="w-4 h-4 text-indigo-400" /> Publicar Certificados
             </a>
             <a href="{{ route('admin.certificado.index') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded flex items-center gap-2">
-                <i class="fas fa-file-alt"></i> Certificados
+                <x-menu.icono nombre="award" class="w-4 h-4 text-indigo-400" /> Certificados
             </a>
         </div>
     </div>
@@ -205,14 +205,14 @@ use App\Models\Configuracion;
     <div>
         <button @click="openMenu !== 90 ? openMenu = 90 : openMenu = null"
             class="w-full flex items-center gap-3 px-2 py-2 rounded hover:bg-indigo-50 text-left">
-            <i class="fas fa-flask w-5 text-indigo-500"></i>
+            <x-menu.icono nombre="vials" class="w-5 h-5 text-indigo-500" />
             <span>Gestión de Ensayos de Aptitud</span>
-            <i class="fas ml-auto" :class="openMenu === 90 ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+            <span class="ml-auto flex transition-transform duration-200" :class="openMenu === 90 && 'rotate-180'"><x-menu.icono nombre="chevron-down" class="w-4 h-4 text-gray-400" /></span>
         </button>
         <div x-show="openMenu === 90" x-collapse.duration.200ms class="ml-4 mt-1 space-y-1">
             <a href="{{ route('certificado-desempeno.index') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded">
-                <i class="fas fa-tasks"></i> Administrar Ensayos
+                <x-menu.icono nombre="tasks" class="w-4 h-4 text-indigo-400" /> Administrar Ensayos
             </a>
         </div>
     </div>
@@ -221,9 +221,9 @@ use App\Models\Configuracion;
     <div>
         <button @click="openMenu !== 300 ? openMenu = 300 : openMenu = null"
             class="w-full flex items-center gap-3 px-2 py-2 rounded hover:bg-indigo-50 text-left">
-            <i class="fas fa-certificate w-5 text-indigo-500"></i>
+            <x-menu.icono nombre="diploma" class="w-5 h-5 text-indigo-500" />
             <span>Certificados</span>
-            <i class="fas ml-auto" :class="openMenu === 300 ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+            <span class="ml-auto flex transition-transform duration-200" :class="openMenu === 300 && 'rotate-180'"><x-menu.icono nombre="chevron-down" class="w-4 h-4 text-gray-400" /></span>
         </button>
         <div x-show="openMenu === 300" x-collapse.duration.200ms class="ml-4 mt-1 space-y-1">
             <a href="{{ route('lab.certificados.disponibles.index') }}"
@@ -237,25 +237,25 @@ use App\Models\Configuracion;
     <div>
         <button @click="openMenu !== 900 ? openMenu = 900 : openMenu = null"
             class="w-full flex items-center gap-3 px-2 py-2 rounded hover:bg-indigo-50 text-left">
-            <i class="fas fa-cogs w-5 text-indigo-500"></i>
+            <x-menu.icono nombre="cogs" class="w-5 h-5 text-indigo-500" />
             <span>Configuracion general</span>
-            <i class="fas ml-auto" :class="openMenu === 900 ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+            <span class="ml-auto flex transition-transform duration-200" :class="openMenu === 900 && 'rotate-180'"><x-menu.icono nombre="chevron-down" class="w-4 h-4 text-gray-400" /></span>
         </button>
         <div x-show="openMenu === 900" x-collapse.duration.200ms class="ml-4 mt-1 space-y-1">
             <a href="{{ route('configuracion.index') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded flex items-center gap-2">
-                <i class="fas fa-cogs"></i>
+                <x-menu.icono nombre="cogs" class="w-4 h-4 text-indigo-400" />
                 <span>Configuración</span>
             </a>
 
             <a href="{{ route('contratos.index') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded flex items-center gap-2">
-                <i class="fas fa-cogs"></i>
+                <x-menu.icono nombre="file-signature" class="w-4 h-4 text-indigo-400" />
                 <span>Configuración del contrato</span>
             </a>
             <a href="{{ route('formularios.index') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded flex items-center gap-2">
-                <i class="fas fa-file-alt"></i>
+                <x-menu.icono nombre="boleta" class="w-4 h-4 text-indigo-400" />
                 <span>Boleta de inscripción</span>
             </a>
         </div>
@@ -269,7 +269,7 @@ use App\Models\Configuracion;
     <!-- Recursos Laboratorio -->
     <a href="{{ route('lab.recursos.index') }}"
         class="w-full flex items-center gap-3 px-2 py-2 rounded hover:bg-indigo-50">
-        <i class="fas fa-folder-open w-5 text-indigo-500"></i>
+        <x-menu.icono nombre="folder-open" class="w-5 h-5 text-indigo-500" />
         <span>Recursos Lab.</span>
     </a>
     @endif
@@ -278,77 +278,86 @@ use App\Models\Configuracion;
     <div>
         <button @click="openMenu !== 7 ? openMenu = 7 : openMenu = null"
             class="w-full flex items-center gap-3 px-2 py-2 rounded hover:bg-indigo-50 text-left">
-            <i class="fas fa-flask w-5 text-indigo-500"></i>
+            <x-menu.icono nombre="flask" class="w-5 h-5 text-indigo-500" />
             <span>Gestión de Laboratorio</span>
-            <i class="fas ml-auto" :class="openMenu === 7 ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+            <span class="ml-auto flex transition-transform duration-200" :class="openMenu === 7 && 'rotate-180'"><x-menu.icono nombre="chevron-down" class="w-4 h-4 text-gray-400" /></span>
         </button>
         <div x-show="openMenu === 7" x-collapse.duration.200ms class="ml-4 mt-1 space-y-1">
 
             @if (Gate::any([Permiso::ADMIN]))
             <a href="{{ route('nivel_laboratorio.index') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded flex items-center gap-2">
-                <i class="fas fa-layer-group"></i> Nivel de Laboratorio
+                <x-menu.icono nombre="nivel" class="w-4 h-4 text-indigo-400" /> Nivel de Laboratorio
             </a>
             @endif
             @if (Gate::any([Permiso::ADMIN]))
             <a href="{{ route('tipo_laboratorio.index') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded flex items-center gap-2">
-                <i class="fas fa-vial"></i> Tipo de Laboratorio
+                <x-menu.icono nombre="tipo" class="w-4 h-4 text-indigo-400" /> Tipo de Laboratorio
             </a>
             @endif
             @if (Gate::any([Permiso::ADMIN]))
             <a href="{{ route('categoria_laboratorio.index') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded flex items-center gap-2">
-                <i class="fas fa-tags"></i> Categoría
+                <x-menu.icono nombre="tags" class="w-4 h-4 text-indigo-400" /> Categoría
             </a>
             @endif
             @if (Gate::any([Permiso::ADMIN, Permiso::GESTION_LABORATORIO, Permiso::GESTION_INSCRIPCIONES]))
             <a href="{{ route('laboratorio.index') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded flex items-center gap-2">
-                <i class="fas fa-flask"></i> Laboratorios registrados
+                <x-menu.icono nombre="laboratorios" class="w-4 h-4 text-indigo-400" /> Laboratorios registrados
             </a>
             @endif
             @if (Gate::any([Permiso::ADMIN, Permiso::GESTION_INSCRIPCIONES]))
             <a href="{{ route('inscripcion_paquete.index') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded flex items-center gap-2">
-                <i class="fas fa-file-signature"></i> Inscripciones a paquetes
+                <x-menu.icono nombre="clipboard-list" class="w-4 h-4 text-indigo-400" /> Inscripciones a paquetes
             </a>
             @endif
         </div>
     </div>
     @endif
     @if (Gate::any([Permiso::ADMIN, Permiso::GESTION_PROGRAMAS_AREAS_PAQUETES_EA]))
+    <a href="{{ route('catalogo.index') }}"
+        class="w-full flex items-center gap-3 px-2 py-2 rounded hover:bg-indigo-50 {{ request()->routeIs('catalogo.*') ? 'bg-indigo-100' : '' }}">
+        <x-menu.icono nombre="catalogo" class="w-5 h-5 text-indigo-500" />
+        <span>Catálogo</span>
+    </a>
+    @endif
+    {{-- Menú anterior: solo si se encendió con ?catalogo_anterior=1 --}}
+    @if (session(\App\Http\Middleware\CatalogoAnterior::SESION))
+    @if (Gate::any([Permiso::ADMIN, Permiso::GESTION_PROGRAMAS_AREAS_PAQUETES_EA]))
     <!--  Programas , Area , Paquetes y Ensayo Aptutud -->
     <div>
         <button @click="openMenu !== 4 ? openMenu = 4 : openMenu = null"
             class="w-full flex items-center gap-3 px-2 py-2 rounded hover:bg-indigo-50 text-left">
-            <i class="fas fa-boxes w-5 text-indigo-500"></i>
-            <span>Programas</span>
-            <i class="fas ml-auto" :class="openMenu === 4 ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+            <x-menu.icono nombre="boxes" class="w-5 h-5 text-indigo-500" />
+            <span>Programas (anterior)</span>
+            <span class="ml-auto flex transition-transform duration-200" :class="openMenu === 4 && 'rotate-180'"><x-menu.icono nombre="chevron-down" class="w-4 h-4 text-gray-400" /></span>
         </button>
         <div x-show="openMenu === 4" x-collapse.duration.200ms class="ml-4 mt-1 space-y-1">
 
             <a href="{{ route('programa.index') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded flex items-center gap-2">
-                <i class="fas fa-clipboard-list"></i> <!-- icono para “Programas” -->
+                <x-menu.icono nombre="clipboard-list" class="w-4 h-4 text-indigo-400" /> <!-- icono para “Programas” -->
                 Programas
             </a>
 
             <a href="{{ route('area.index') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded flex items-center gap-2">
-                <i class="fas fa-layer-group"></i> <!-- icono para “Area” -->
+                <x-menu.icono nombre="layer-group" class="w-4 h-4 text-indigo-400" /> <!-- icono para “Area” -->
                 Área
             </a>
 
             <a href="{{ route('paquete.index') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded flex items-center gap-2">
-                <i class="fas fa-box-open"></i> <!-- icono para “Paquetes” -->
+                <x-menu.icono nombre="box-open" class="w-4 h-4 text-indigo-400" /> <!-- icono para “Paquetes” -->
                 Paquetes
             </a>
 
             <a href="{{ route('ensayo_aptitud.index') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded flex items-center gap-2">
-                <i class="fas fa-vials"></i> <!-- icono para “Ensayo de Aptitud” -->
+                <x-menu.icono nombre="vials" class="w-4 h-4 text-indigo-400" /> <!-- icono para “Ensayo de Aptitud” -->
                 Ensayo de Aptitud
             </a>
 
@@ -356,31 +365,32 @@ use App\Models\Configuracion;
 
     </div>
     @endif
+    @endif
     @if (Gate::any([Permiso::ADMIN, Permiso::GESTION_GEOGRAFICA]))
     <!-- Ubicación Geográfica -->
     <div>
         <button @click="openMenu !== 6 ? openMenu = 6 : openMenu = null"
             class="w-full flex items-center gap-3 px-2 py-2 rounded hover:bg-indigo-50 text-left">
-            <i class="fas fa-globe-americas w-5 text-indigo-500"></i>
+            <x-menu.icono nombre="globe-americas" class="w-5 h-5 text-indigo-500" />
             <span>Ubicación</span>
-            <i class="fas ml-auto" :class="openMenu === 6 ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+            <span class="ml-auto flex transition-transform duration-200" :class="openMenu === 6 && 'rotate-180'"><x-menu.icono nombre="chevron-down" class="w-4 h-4 text-gray-400" /></span>
         </button>
         <div x-show="openMenu === 6" x-collapse.duration.200ms class="ml-4 mt-1 space-y-1">
             <a href="{{ route('pais.index') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded flex items-center gap-2">
-                <i class="fas fa-flag"></i> País
+                <x-menu.icono nombre="pais" class="w-4 h-4 text-indigo-400" /> País
             </a>
             <a href="{{ route('departamento.index') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded flex items-center gap-2">
-                <i class="fas fa-map"></i> Departamento
+                <x-menu.icono nombre="map" class="w-4 h-4 text-indigo-400" /> Departamento
             </a>
             <a href="{{ route('provincia.index') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded flex items-center gap-2">
-                <i class="fas fa-map-marked-alt"></i> Provincia
+                <x-menu.icono nombre="map-marked-alt" class="w-4 h-4 text-indigo-400" /> Provincia
             </a>
             <a href="{{ route('municipio.index') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded flex items-center gap-2">
-                <i class="fas fa-city"></i> Municipio
+                <x-menu.icono nombre="city" class="w-4 h-4 text-indigo-400" /> Municipio
             </a>
         </div>
     </div>
@@ -390,22 +400,22 @@ use App\Models\Configuracion;
     <div>
         <button @click="openMenu !== 5 ? openMenu = 5 : openMenu = null"
             class="w-full flex items-center gap-3 px-2 py-2 rounded hover:bg-indigo-50 text-left">
-            <i class="fas fa-users w-5 text-indigo-500"></i>
+            <x-menu.icono nombre="personas" class="w-5 h-5 text-indigo-500" />
             <span>Usuarios</span>
-            <i class="fas ml-auto" :class="openMenu === 5 ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+            <span class="ml-auto flex transition-transform duration-200" :class="openMenu === 5 && 'rotate-180'"><x-menu.icono nombre="chevron-down" class="w-4 h-4 text-gray-400" /></span>
         </button>
         <div x-show="openMenu === 5" x-collapse.duration.200ms class="ml-4 mt-1 space-y-1">
             <a href="{{ route('usuario.index') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded flex items-center gap-2">
-                <i class="fas fa-user"></i> Usuarios
+                <x-menu.icono nombre="personas" class="w-4 h-4 text-indigo-400" /> Usuarios
             </a>
             <a href="{{ route('cargos.index') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded flex items-center gap-2">
-                <i class="fas fa-user-tag"></i> Cargos
+                <x-menu.icono nombre="cargo" class="w-4 h-4 text-indigo-400" /> Cargos
             </a>
             <a href="{{ route('permiso.index') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded flex items-center gap-2">
-                <i class="fas fa-key"></i> Permisos
+                <x-menu.icono nombre="permiso" class="w-4 h-4 text-indigo-400" /> Permisos
             </a>
         </div>
     </div>
@@ -417,12 +427,12 @@ use App\Models\Configuracion;
                 </a> --}}
 
     <a href="#" class="flex items-center gap-3 text-red-600 px-3 py-2 rounded hover:bg-red-50">
-        <i class="fas fa-book w-5"></i>
+        <x-menu.icono nombre="book" class="w-5 h-5" />
         <span>Manual Usuario</span>
     </a>
 
     <a href="#" class="flex items-center gap-3 px-3 py-2 rounded hover:bg-indigo-50">
-        <i class="fas fa-info-circle w-5 text-indigo-500"></i>
+        <x-menu.icono nombre="info-circle" class="w-5 h-5 text-indigo-500" />
         <span>Acerca de</span>
     </a>
     @endif
@@ -430,12 +440,12 @@ use App\Models\Configuracion;
     @if (Gate::any([Permiso::ADMIN]))
     <a href="{{ route('galeria.index') }}"
         class="w-full flex items-center gap-3 px-2 py-2 rounded hover:bg-indigo-50">
-        <i class="fas fa-images w-5 text-indigo-500"></i>
+        <x-menu.icono nombre="images" class="w-5 h-5 text-indigo-500" />
         <span>Galería de archivos</span>
     </a>
     <a href="{{ route('recursos_lab.index') }}"
         class="w-full flex items-center gap-3 px-2 py-2 rounded hover:bg-indigo-50">
-        <i class="fas fa-folder-open w-5 text-indigo-500"></i>
+        <x-menu.icono nombre="folder-open" class="w-5 h-5 text-indigo-500" />
         <span>Recursos Lab.</span>
     </a>
     @endif
@@ -444,21 +454,21 @@ use App\Models\Configuracion;
     <div>
         <button @click="openMenu !== 500 ? openMenu = 500 : openMenu = null"
             class="w-full flex items-center gap-3 px-2 py-2 rounded hover:bg-indigo-50 text-left">
-            <i class="fas fa-chart-line w-5 text-indigo-500"></i>
+            <x-menu.icono nombre="chart-line" class="w-5 h-5 text-indigo-500" />
             <span>Reportes</span>
-            <i class="fas ml-auto" :class="openMenu === 500 ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+            <span class="ml-auto flex transition-transform duration-200" :class="openMenu === 500 && 'rotate-180'"><x-menu.icono nombre="chevron-down" class="w-4 h-4 text-gray-400" /></span>
         </button>
         <div x-show="openMenu === 500" x-collapse.duration.200ms class="ml-4 mt-1 space-y-1">
             @if (Gate::any([Permiso::ADMIN, Permiso::GESTION_LABORATORIO, Permiso::GESTION_INSCRIPCIONES]))
             <a href="{{ route('reportes.inscripciones.index') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded flex items-center gap-2">
-                <i class="fas fa-file-alt"></i> Reporte de inscripciones
+                <x-menu.icono nombre="clipboard-list" class="w-4 h-4 text-indigo-400" /> Reporte de inscripciones
             </a>
             @endif
             @if (Gate::any([Permiso::ADMIN, Permiso::GESTION_PAGOS, Permiso::GESTION_INSCRIPCIONES]))
             <a href="{{ route('reportes.pagos.index') }}"
                 class="block px-3 py-1 text-sm text-gray-600 hover:bg-indigo-100 rounded flex items-center gap-2">
-                <i class="fas fa-file-alt"></i> Reporte de pagos
+                <x-menu.icono nombre="pago" class="w-4 h-4 text-indigo-400" /> Reporte de pagos
             </a>
             @endif
         </div>

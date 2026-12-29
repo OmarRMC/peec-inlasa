@@ -13,7 +13,8 @@ class AreaController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('canany:' . Permiso::ADMIN . ',' . Permiso::GESTION_PROGRAMAS_AREAS_PAQUETES_EA)->only(['index', 'create', 'update', 'destroy', 'show', 'edit', 'porPrograma']);
+        $this->middleware('canany:' . Permiso::ADMIN . ',' . Permiso::GESTION_PROGRAMAS_AREAS_PAQUETES_EA)->only(['index', 'create', 'store', 'update', 'destroy', 'show', 'edit', 'porPrograma']);
+        $this->middleware('can:' . Permiso::DELETE_GESTION_PROGRAMAS)->only(['destroy']);
     }
     private function messages()
     {
@@ -26,8 +27,6 @@ class AreaController extends Controller
             'descripcion.max' => 'La descripción no debe exceder 50 caracteres.',
             'status.required' => 'El estado es obligatorio.',
             'status.boolean' => 'El estado debe ser verdadero o falso.',
-            'max_paquetes_inscribir.required' => 'La cantidad máxima de paquetes a inscribir es obligatoria.',
-            'max_paquetes_inscribir.integer' => 'La cantidad máxima debe ser un número entero.',
         ];
     }
 
@@ -70,7 +69,6 @@ class AreaController extends Controller
                     ->where(fn($query) => $query->where('id_programa', $request->id_programa)),
             ],
             'status' => 'required|boolean',
-            'max_paquetes_inscribir' => 'nullable|integer',
         ], $this->messages());
 
         Area::create($request->all());
@@ -99,7 +97,6 @@ class AreaController extends Controller
                     ->where(fn($query) => $query->where('id_programa', $request->id_programa)),
             ],
             'status' => 'required|boolean',
-            'max_paquetes_inscribir' => 'nullable|integer',
         ], $this->messages());
         $area->update($request->all());
 

@@ -10,6 +10,7 @@ use App\Models\Laboratorio;
 use App\Models\Permiso;
 use App\Models\Programa;
 use App\Models\TipoLaboratorio;
+use App\Services\CatalogoService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +22,8 @@ class PaqueteController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('canany:' . Permiso::ADMIN . ',' . Permiso::GESTION_PROGRAMAS_AREAS_PAQUETES_EA)->only(['index', 'create', 'update', 'destroy', 'show', 'edit', 'porArea']);
+        $this->middleware('canany:' . Permiso::ADMIN . ',' . Permiso::GESTION_PROGRAMAS_AREAS_PAQUETES_EA)->only(['index', 'create', 'store', 'update', 'destroy', 'show', 'edit', 'porArea']);
+        $this->middleware('can:' . Permiso::DELETE_GESTION_PROGRAMAS)->only(['destroy']);
     }
     private function messages()
     {
@@ -66,7 +68,13 @@ class PaqueteController extends Controller
         return view('paquete.create', compact('areas', 'tiposLaboratorios', 'backUrl', 'defaultIdArea'));
     }
 
-    public function store(Request $request)
+    private function datosPaquete(Request $request): array
+    {
+        return $request->only(['id_area', 'descripcion', 'costo_paquete', 'max_participantes', 'status'])
+            + ['tipos' => $request->input('tipo_laboratorio_ids', [])];
+    }
+
+    public function store(Request $request, CatalogoService $catalogo)
     {
         $request->validate([
             'id_area' => 'required|exists:area,id',
@@ -90,8 +98,10 @@ class PaqueteController extends Controller
             'status' => 'required|boolean',
         ], $this->messages());
 
-        $paquete = Paquete::create($request->all());
-        $paquete->tiposLaboratorios()->sync($request['tipo_laboratorio_ids'] ?? []);
+        $ensayos = $request->boolean('crear_ensayo')
+            ? [['descripcion' => $request->input('descripcion'), 'status' => true]]
+            : [];
+        $catalogo->guardarPaquete(null, $this->datosPaquete($request), $ensayos);
 
         $backUrl = $request->_back_url;
         return redirect($backUrl ?: route('paquete.index'))->with('success', 'Paquete creado correctamente.');
@@ -106,7 +116,7 @@ class PaqueteController extends Controller
         return view('paquete.edit', compact('paquete', 'areas', 'tiposLaboratorios', 'tiposLaboratoriosSelecionados', 'backUrl'));
     }
 
-    public function update(Request $request, Paquete $paquete)
+    public function update(Request $request, Paquete $paquete, CatalogoService $catalogo)
     {
         $request->validate([
             'id_area' => 'required|exists:area,id',
@@ -131,8 +141,7 @@ class PaqueteController extends Controller
             'status' => 'required|boolean',
         ], $this->messages());
 
-        $paquete->update($request->all());
-        $paquete->tiposLaboratorios()->sync($request['tipo_laboratorio_ids'] ?? []);
+        $catalogo->guardarPaquete($paquete, $this->datosPaquete($request));
 
         $backUrl = $request->_back_url;
         return redirect($backUrl ?: route('paquete.index'))->with('success', 'Paquete actualizado correctamente.');
@@ -208,9 +217,8 @@ class PaqueteController extends Controller
         $idsPaquetes = $laboratorio->paquetesPendientes($gestion);
         $paquetes = collect();
 
-        $paquetesDB = Paquete::with(['area', 'detalleInscripciones.inscripcion'])->active()
+        $paquetesDB = Paquete::with(['area', 'detalleInscripciones.inscripcion'])->inscribible()
             ->whereNotIn('id', $idsPaquetes)
-            ->whereHas('ensayosAptitud', fn($query) => $query->active())
             ->whereHas('area', function ($query) use ($request) {
                 $query->where('id_programa', $request->programa_id);
             })

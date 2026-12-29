@@ -21,7 +21,7 @@
             <option value="">Seleccione un paquete</option>
             @foreach ($paquetes as $paquete)
                 <option value="{{ $paquete->id }}" @selected($selectedPaqueteId === $paquete->id)>
-                    {{ $paquete->descripcion }}
+                    {{ $paquete->descripcion }}{{ $paquete->status ? '' : ' (inactivo)' }}
                 </option>
             @endforeach
         </select>
@@ -32,7 +32,7 @@
             @foreach ($paquetes as $paquete)
                 <option value="{{ $paquete->id }}"
                     {{ old('id_paquete', $ensayo_aptitud->id_paquete ?? $defaultIdPaquete) == $paquete->id ? 'selected' : '' }}>
-                    {{ $paquete->descripcion }}
+                    {{ $paquete->descripcion }}{{ $paquete->status ? '' : ' (inactivo)' }}
                 </option>
             @endforeach
         </select>
@@ -50,6 +50,9 @@
         pattern="^[A-Za-zÁÉÍÓÚáéíóúÑñ0-9\s ._-()]{3,100}$" title="Solo letras, números y espacios. Entre 3 y 100 caracteres."
         required maxlength="100" class="input-standard @error('descripcion') border-red-500 @enderror">
     @error('descripcion')
+        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+    @enderror
+    @error('ensayos')
         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
     @enderror
 </div>

@@ -108,6 +108,16 @@
     </div>
 </div>
 
+@unless ($paquete->exists)
+    <div>
+        <input type="hidden" name="crear_ensayo" value="0">
+        <label class="flex items-center gap-2 text-sm text-gray-700">
+            <input type="checkbox" name="crear_ensayo" value="1" @checked(old('crear_ensayo', 1))>
+            Crear su ensayo de aptitud con el mismo nombre
+        </label>
+    </div>
+@endunless
+
 <!-- Estado -->
 <div>
     <label for="status" class="block text-sm font-semibold text-gray-700 mb-1">Estado</label>

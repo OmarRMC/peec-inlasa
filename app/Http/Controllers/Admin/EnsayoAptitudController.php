@@ -8,6 +8,8 @@ use App\Models\EnsayoAptitud;
 use App\Models\Paquete;
 use App\Models\Permiso;
 use App\Models\Programa;
+use App\Services\CatalogoService;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
@@ -15,7 +17,8 @@ class EnsayoAptitudController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('canany:' . Permiso::ADMIN . ',' . Permiso::GESTION_PROGRAMAS_AREAS_PAQUETES_EA)->only(['index', 'create', 'update', 'destroy', 'show', 'edit', 'porPaquete']);
+        $this->middleware('canany:' . Permiso::ADMIN . ',' . Permiso::GESTION_PROGRAMAS_AREAS_PAQUETES_EA)->only(['index', 'create', 'store', 'update', 'destroy', 'show', 'edit', 'porPaquete']);
+        $this->middleware('can:' . Permiso::DELETE_GESTION_PROGRAMAS)->only(['destroy']);
     }
     private function messages()
     {
@@ -48,20 +51,13 @@ class EnsayoAptitudController extends Controller
         $backUrl = request('back_url', '');
         $defaultIdPaquete = (int) request('id_paquete', 0);
 
-        $paquetes = Paquete::active()->get();
-
-        // Si venimos de jerarquía, asegurar que el paquete padre esté en la lista
-        if ($defaultIdPaquete && $paquetes->doesntContain('id', $defaultIdPaquete)) {
-            $paquetePadre = Paquete::find($defaultIdPaquete);
-            if ($paquetePadre) {
-                $paquetes->prepend($paquetePadre);
-            }
-        }
+        // También los inactivos: necesitan un ensayo para poder activarse.
+        $paquetes = Paquete::orderBy('descripcion')->get();
 
         return view('ensayo_aptitud.create', compact('paquetes', 'backUrl', 'defaultIdPaquete'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request, CatalogoService $catalogo)
     {
         $request->validate([
             'id_paquete' => 'required|exists:paquete,id',
@@ -69,7 +65,11 @@ class EnsayoAptitudController extends Controller
             'status' => 'required|boolean',
         ], $this->messages());
 
-        EnsayoAptitud::create($request->all());
+        $catalogo->agregarEnsayo(
+            Paquete::findOrFail($request->id_paquete),
+            $request->descripcion,
+            $request->boolean('status')
+        );
 
         $backUrl = $request->_back_url;
         return redirect($backUrl ?: route('ensayo_aptitud.index'))->with('success', 'Ensayo de Aptitud creado correctamente.');
@@ -77,13 +77,13 @@ class EnsayoAptitudController extends Controller
 
     public function edit(EnsayoAptitud $ensayoAptitud)
     {
-        $paquetes = Paquete::active()->get();
+        $paquetes = Paquete::orderBy('descripcion')->get();
         $ensayo_aptitud = $ensayoAptitud;
         $backUrl = request('back_url', '');
         return view('ensayo_aptitud.edit', compact('ensayo_aptitud', 'paquetes', 'backUrl'));
     }
 
-    public function update(Request $request, EnsayoAptitud $ensayoAptitud)
+    public function update(Request $request, EnsayoAptitud $ensayoAptitud, CatalogoService $catalogo)
     {
         $request->validate([
             'id_paquete' => 'required|exists:paquete,id',
@@ -91,15 +91,24 @@ class EnsayoAptitudController extends Controller
             'status' => 'required|boolean',
         ], $this->messages());
 
-        $ensayoAptitud->update($request->all());
+        $catalogo->actualizarEnsayo(
+            $ensayoAptitud,
+            (int) $request->id_paquete,
+            $request->descripcion,
+            $request->boolean('status')
+        );
 
         $backUrl = $request->_back_url;
         return redirect($backUrl ?: route('ensayo_aptitud.index'))->with('success', 'Ensayo de Aptitud actualizado correctamente.');
     }
 
-    public function destroy(Request $request, EnsayoAptitud $ensayoAptitud)
+    public function destroy(Request $request, EnsayoAptitud $ensayoAptitud, CatalogoService $catalogo)
     {
-        $ensayoAptitud->delete();
+        try {
+            $catalogo->quitarEnsayo($ensayoAptitud);
+        } catch (ValidationException $e) {
+            return back()->with('error', $e->validator->errors()->first());
+        }
         $backUrl = $request->_back_url;
         return redirect($backUrl ?: route('ensayo_aptitud.index'))->with('success', 'Ensayo de Aptitud eliminado correctamente.');
     }

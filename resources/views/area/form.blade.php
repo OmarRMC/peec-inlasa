@@ -50,18 +50,6 @@
     @enderror
 </div>
 
-<!-- Máx. paquetes -->
-{{-- <div class="mb-4">
-    <label for="max_paquetes_inscribir" class="label">Máx. Paquetes a Inscribir</label>
-    <input type="number" name="max_paquetes_inscribir" id="max_paquetes_inscribir"
-        value="{{ old('max_paquetes_inscribir', $area->max_paquetes_inscribir ?? '') }}"
-        class="input-standard @error('max_paquetes_inscribir') border-red-500 @enderror" min="1"
-        pattern="^[1-9][0-9]*$" title="Debe ser un número entero mayor a cero" required>
-    @error('max_paquetes_inscribir')
-        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-    @enderror
-</div> --}}
-
 <!-- Estado -->
 <div class="mb-6">
     <label for="status" class="label">Estado</label>

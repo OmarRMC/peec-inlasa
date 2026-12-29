@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\AreaController;
+use App\Http\Controllers\Admin\CatalogoController;
+use App\Http\Controllers\Admin\CatalogoEdicionController;
 use App\Http\Controllers\Admin\GaleriaController;
 use App\Http\Controllers\Admin\RecursoLaboratorioController;
 use App\Http\Controllers\Admin\CategoriaLaboratorioController;
@@ -79,13 +81,34 @@ Route::middleware(['auth', 'usuario.activo'])->prefix('admin')->group(function (
     Route::resource('permiso', PermisoController::class)->except(['show']);
     Route::get('/usuario/ajax/data', [UserController::class, 'getData'])->name('usuario.data');
     Route::resource('/usuario', UserController::class);
-    Route::resource('/programa', ProgramaController::class)->except(['show']);
-    Route::resource('/area', AreaController::class)->except(['show']);
-    Route::resource('/paquete', PaqueteController::class)->except(['show']);
-    Route::resource('/ensayo_aptitud', EnsayoAptitudController::class)->except(['show']);
-    Route::get('/programa/{programa}/areas', [AreaController::class, 'porPrograma'])->name('programa.areas');
-    Route::get('/area/{area}/paquetes', [PaqueteController::class, 'porArea'])->name('area.paquetes');
-    Route::get('/paquete/{paquete}/ensayos', [EnsayoAptitudController::class, 'porPaquete'])->name('paquete.ensayos');
+    Route::get('/catalogo', [CatalogoController::class, 'index'])->name('catalogo.index');
+    Route::prefix('catalogo')->name('catalogo.')->controller(CatalogoEdicionController::class)->group(function () {
+        Route::get('/programa/panel/{programa?}', 'panelPrograma')->name('programa.panel');
+        Route::post('/programa', 'guardarPrograma')->name('programa.store');
+        Route::put('/programa/{programa}', 'guardarPrograma')->name('programa.update');
+        Route::delete('/programa/{programa}', 'eliminarPrograma')->name('programa.destroy');
+
+        Route::get('/area/panel/{area?}', 'panelArea')->name('area.panel');
+        Route::post('/area', 'guardarArea')->name('area.store');
+        Route::put('/area/{area}', 'guardarArea')->name('area.update');
+        Route::delete('/area/{area}', 'eliminarArea')->name('area.destroy');
+
+        Route::get('/paquete/panel/{paquete?}', 'panelPaquete')->name('paquete.panel');
+        Route::post('/paquete', 'guardarPaquete')->name('paquete.store');
+        Route::put('/paquete/{paquete}', 'guardarPaquete')->name('paquete.update');
+        Route::delete('/paquete/{paquete}', 'eliminarPaquete')->name('paquete.destroy');
+        Route::patch('/paquete/{paquete}/estado', 'estadoPaquete')->name('paquete.estado');
+    });
+    // Pantallas anteriores: apagadas salvo con ?catalogo_anterior=1.
+    Route::middleware('catalogo.anterior:exigir')->group(function () {
+        Route::resource('/programa', ProgramaController::class)->except(['show']);
+        Route::resource('/area', AreaController::class)->except(['show']);
+        Route::resource('/paquete', PaqueteController::class)->except(['show']);
+        Route::resource('/ensayo_aptitud', EnsayoAptitudController::class)->except(['show']);
+        Route::get('/programa/{programa}/areas', [AreaController::class, 'porPrograma'])->name('programa.areas');
+        Route::get('/area/{area}/paquetes', [PaqueteController::class, 'porArea'])->name('area.paquetes');
+        Route::get('/paquete/{paquete}/ensayos', [EnsayoAptitudController::class, 'porPaquete'])->name('paquete.ensayos');
+    });
 
     Route::resource('/pais', PaisController::class)->parameters(['pais' => 'pais'])->except(['show']);
     Route::resource('/departamento', DepartamentoController::class)->except(['show']);
